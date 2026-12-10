@@ -27,7 +27,8 @@ left to extract.
 
 ## 📥 下载使用
 
-从 [Releases](../../releases/latest) 下载 **`递归解压工具.exe`**，双击即用（无需安装 Python）：
+从 [Releases](../../releases/latest) 下载 **`RecursiveExtract-v1.0.0.exe`**（递归解压工具，
+约 11MB），双击即用（无需安装 Python）：
 
 1. 点「选文件…」或「选文件夹…」选择目标，或直接把压缩包/文件夹拖到 exe 图标上
 2. 按需勾选「解压成功后删除压缩包」、调整嵌套深度
@@ -36,7 +37,7 @@ left to extract.
 exe 也支持自动模式（填好路径自动开始、完成后退出，适合批处理）：
 
 ```bat
-递归解压工具.exe D:\某个目录 --go
+RecursiveExtract-v1.0.0.exe D:\某个目录 --go
 ```
 
 ## 支持的格式
@@ -88,8 +89,11 @@ python tests/selftest.py        # 运行自测（17 项断言）
 ```
 python -m pip install pyinstaller pillow
 python -m PyInstaller --noconfirm --onefile --windowed --name RecursiveExtract --icon icon.ico --add-data "icon.ico;." recursive_extract_gui.py
-cp dist/RecursiveExtract.exe 递归解压工具.exe
+cp dist/RecursiveExtract.exe RecursiveExtract-<版本号>.exe
 ```
+
+> 注：GitHub API 上传的附件名不支持中文（会被改名为 default.exe），因此附件使用
+> ASCII 文件名；在网页端手动重命名为中文是可以的。
 
 ## 常见问题
 
