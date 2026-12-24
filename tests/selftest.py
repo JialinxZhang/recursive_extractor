@@ -4,10 +4,12 @@
 构造嵌套/GBK/Zip-Slip 等测试压缩包，用 Extractor 引擎解压并断言结果，
 同时冒烟测试命令行界面。
 """
+import io
 import os
 import subprocess
 import sys
 import tempfile
+from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -28,7 +30,22 @@ def check(cond, what):
     checks += 1
 
 
+def check_default_log_encoding():
+    for encoding in ('cp1252', 'utf-8'):
+        with io.TextIOWrapper(io.BytesIO(), encoding=encoding, errors='strict') as stream:
+            with redirect_stdout(stream):
+                ex = Extractor()
+                ex.log('café 中文')
+                ex.warn('café 中文')
+            stream.flush()
+            lines = stream.buffer.getvalue().decode(encoding).splitlines()
+        text = 'café 中文' if encoding == 'utf-8' else r'café \u4e2d\u6587'
+        warning = '    [跳过] ' if encoding == 'utf-8' else r'    [\u8df3\u8fc7] '
+        check(lines == [text, warning + text], '默认日志兼容 %s' % encoding)
+
+
 def main():
+    check_default_log_encoding()
     tmp = tempfile.mkdtemp(prefix='rec_extract_test_')
     expect = make_fixtures(tmp)
 
@@ -72,7 +89,7 @@ def main():
     import shutil
     shutil.rmtree(tmp, ignore_errors=True)
     shutil.rmtree(tmp2, ignore_errors=True)
-    print('selftest OK: %d 项断言全部通过' % checks)
+    print('selftest OK: %d assertions passed' % checks)
 
 
 if __name__ == '__main__':

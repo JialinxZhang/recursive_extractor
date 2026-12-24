@@ -246,6 +246,15 @@ def extract_external(arc, out_dir, exe, tool):
 
 # ---------- 解压引擎（CLI 与图形界面共用） ----------
 
+def _print_log(message):
+    """保留当前输出编码；无法表示的字符用转义形式输出。"""
+    try:
+        print(message)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, 'encoding', None) or 'ascii'
+        print(message.encode(encoding, errors='backslashreplace').decode(encoding))
+
+
 class Extractor:
     """递归解压引擎。
 
@@ -256,8 +265,8 @@ class Extractor:
     def __init__(self, delete=False, max_depth=10, log=None, warn=None):
         self.delete = delete
         self.max_depth = max_depth
-        self.log = log or (lambda msg: print(msg))
-        self.warn = warn or (lambda msg: print('    [跳过] ' + msg))
+        self.log = log or _print_log
+        self.warn = warn or (lambda msg: _print_log('    [跳过] ' + msg))
         self.stop = False
         self.external = find_external()
 
